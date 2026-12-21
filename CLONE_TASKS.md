@@ -1,13 +1,19 @@
 STATUS: READY
-TASK_ID: TEST-002
+TASK_ID: TEST-003
 BRANCH: clone-loop
 
-# Dummy change test — builder on/off control
+# Dummy change test retry — create HELLO.md
 
-Goal: prove Akshay can turn the builder on with .\lab.ps1 and it picks up work by itself.
+Execute these exact steps using your shell/terminal tool. Do not just plan; run the commands.
 
-1. Create `DUMMY.md` containing one line: `Dummy change by Antigravity for TEST-002.`
-2. Mark this file STATUS: DONE with a one-line completion note.
-3. Commit both changes and push to the `clone-loop` branch. Do not merge to main.
+1. Make sure you are on branch clone-loop and up to date: git checkout clone-loop && git pull
+2. Create HELLO.md with exactly one line: Hello World from Antigravity TEST-003.
+   PowerShell: Set-Content -Path HELLO.md -Value "Hello World from Antigravity TEST-003."
+3. Edit CLONE_TASKS.md: change STATUS: READY to STATUS: DONE and add a completion note.
+4. Commit and push:
+   git add HELLO.md CLONE_TASKS.md
+   git commit -m "TEST-003: create HELLO.md and mark DONE"
+   git push origin clone-loop
+5. Do not merge to main.
 
-Acceptance: DUMMY.md exists on clone-loop; this file says DONE; Muse verifies the push.
+Acceptance: HELLO.md exists on origin/clone-loop; CLONE_TASKS.md says STATUS: DONE.
