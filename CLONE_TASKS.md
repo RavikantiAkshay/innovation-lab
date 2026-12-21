@@ -1,21 +1,13 @@
-STATUS: DONE
-TASK_ID: TEST-001
+STATUS: READY
+TASK_ID: TEST-002
 BRANCH: clone-loop
 
-# Connection test — Muse ↔ Antigravity
+# Dummy change test — builder on/off control
 
-Goal: prove the loop works end to end. Nothing else.
+Goal: prove Akshay can turn the builder on with .\lab.ps1 and it picks up work by itself.
 
-1. Create `LAB_READY.md` containing one line: `Antigravity received TEST-001 and the loop is live.`
+1. Create `DUMMY.md` containing one line: `Dummy change by Antigravity for TEST-002.`
 2. Mark this file STATUS: DONE with a one-line completion note.
 3. Commit both changes and push to the `clone-loop` branch. Do not merge to main.
 
-Acceptance: LAB_READY.md exists on clone-loop; this file says DONE; Muse verifies the push.
-
-## Completion Note
-Completed TEST-001: created `LAB_READY.md` with the required one-line confirmation and marked `CLONE_TASKS.md` as `STATUS: DONE`.
-
-- Task 1: Created `LAB_READY.md` containing `Antigravity received TEST-001 and the loop is live.` (files: `LAB_READY.md`).
-- Task 2: Updated `CLONE_TASKS.md` status from `STATUS: READY` to `STATUS: DONE` and added completion notes (files: `CLONE_TASKS.md`).
-- Task 3: Committed both files and pushed to `clone-loop` without merging to `main`.
-- Tests/build: None exist in this repository (documentation/markdown files only).
+Acceptance: DUMMY.md exists on clone-loop; this file says DONE; Muse verifies the push.
