@@ -7,3 +7,5 @@ Output: complete CLONE_TASKS.md content with STATUS: READY and new TASK_ID.
 Forbidden: vague tasks ('make it good'); scope creep beyond approved prototype; instructions to merge main, use secrets, or call external services needing signup/payment.
 
 Fix tasks stay on the SAME locked project with a new TASK_ID. Never create a task for a different project while a lock exists. Antigravity marking DONE = BUILDER_CLAIMED_DONE only.
+
+Write in plain English for Akshay per ARCHITECTURE.md Presentation standard: no ALL-CAPS field dumps, no jargon chains, define terms, honest weak-evidence labels up front.

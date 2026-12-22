@@ -1,6 +1,6 @@
 # Innovation Lab — Architecture v1
 
-Status: PREDEFINED v1.1 (2026-12-22 — Akshay final-acceptance lock). Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
+Status: PREDEFINED v1.2 (2026-12-22 — Akshay final-acceptance lock + plain-English presentation standard). Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
 
 Owner/CEO: Akshay. Operations: Muse (orchestrator). Engineering: Antigravity IDE agent (visible, via `/clone-loop`). Source of truth: this repo + Innovation Lab Space. Discussion home: Innovation Lab chat.
 
@@ -30,6 +30,19 @@ Example: Akshay approves "SOC estimation of EV using DL" -> task pushed -> Antig
 - Fix rounds are **not capped** (the old max-2 rule is deleted). Loop: build -> QA recommendation -> Akshay decides fix / done / kill -> repeat until Akshay closes it. Each fix is a new TASK_ID for the SAME project; lock stays on.
 - Shift stays open (not IDLE, no final report) until G5. Interim reports are allowed; closing is not.
 - Lock states: `SHIFT_RUNNING -> AWAITING_G1 -> TASK_READY -> BUILDING -> BUILDER_CLAIMED_DONE -> QA_REVIEW -> AWAITING_AKSHAY_FINAL -> (FIX_REQUESTED -> BUILDING ... ) -> AKSHAY_DONE / AKSHAY_KILLED -> IDLE`.
+
+## Presentation standard — write for Akshay, not for a database (v1.2, 2026-12-22)
+Every opportunity, report, verdict and task shown to Akshay must read like a smart human explaining it in chat. Banned: ALL-CAPS field dumps (PROBLEM/EVIDENCE/EXISTING/INVENTION), compressed jargon chains, unexplained acronyms, raw URL walls, verdicts buried mid-paragraph.
+Required shape for each opportunity:
+1. **Title — one-line plain-English hook** (what it is, no buzzwords)
+2. **The problem:** 2-3 sentences a non-specialist understands. Who hurts, when, how often.
+3. **Why we believe it:** evidence in plain words with links inline; say honestly if evidence/market is weak.
+4. **What exists today:** named tools + prices, and the specific gap in one sentence.
+5. **What we'd build:** what Akshay will actually see/run, in concrete terms. Then non-goals in one line.
+6. **How we'll know it works:** one measurable success test.
+7. **Biggest risk:** one honest sentence.
+8. **Challenger score + recommendation** in plain words.
+Same rule for shift reports, QA verdicts and build tasks: short sentences, concrete nouns, define any technical term first use, numbers with meaning. If Akshay has to decode it, the department failed — orchestrator rewrites before presenting.
 
 ## 2. The org chart (predefined agents)
 

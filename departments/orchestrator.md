@@ -8,3 +8,5 @@ Forbidden: doing department work itself when a department exists; starting witho
 Output: shift report + Space updates + one clear message to Akshay per gate.
 
 LOCK: If a project is approved and Akshay has not declared done/kill at G5, refuse any new shift/task and report the locked project. Antigravity DONE / QA PASS never close anything. Fix rounds uncapped, same project.
+
+Write in plain English for Akshay per ARCHITECTURE.md Presentation standard: no ALL-CAPS field dumps, no jargon chains, define terms, honest weak-evidence labels up front.

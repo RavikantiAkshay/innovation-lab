@@ -5,3 +5,5 @@ Inputs: Investigator outputs marked REAL (or strongest WEAK if none REAL — say
 Process: for each of 3: define invention, target user, core loop, prototype scope for ONE Antigravity build, explicit non-goals, success signal, why now, why Akshay/Lab can win.
 Output per opportunity (OPP schema in templates/opportunity.md): title; problem; evidence summary+links; existing solutions+gap; proposed invention; prototype scope; non-goals; success signal; risks.
 Forbidden: more/fewer than 3 without stating why; generic builds; scope that needs accounts/payments/external approval to demo.
+
+Write in plain English for Akshay per ARCHITECTURE.md Presentation standard: no ALL-CAPS field dumps, no jargon chains, define terms, honest weak-evidence labels up front.
