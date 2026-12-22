@@ -1,6 +1,6 @@
 # Innovation Lab — Architecture v1
 
-Status: PREDEFINED v1.3 (2026-12-22 — lock + plain English + quality gate). Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
+Status: PREDEFINED v1.4 (2026-12-22 — lock + plain English + IDEA GUARANTEE). v1.3 quality gate superseded: it made shifts return nothing (Shifts 4-6), so Akshay had nothing to decide on. Fixed at his instruction. Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
 
 Owner/CEO: Akshay. Operations: Muse (orchestrator). Engineering: Antigravity IDE agent (visible, via `/clone-loop`). Source of truth: this repo + Innovation Lab Space. Discussion home: Innovation Lab chat.
 
@@ -44,14 +44,17 @@ Required shape for each opportunity:
 8. **Challenger score + recommendation** in plain words.
 Same rule for shift reports, QA verdicts and build tasks: short sentences, concrete nouns, define any technical term first use, numbers with meaning. If Akshay has to decode it, the department failed — orchestrator rewrites before presenting.
 
-## Quality gate — no forced weak ideas (v1.3, 2026-12-22)
-Learned from Developer tools shift: Phase 2 found 0 REAL candidates, Inventor still manufactured 3 WEAK opportunities (12-18/30), Akshay killed all. Never again.
-1. **No forced 3.** Inventor produces UP TO 3 opportunities, only from REAL candidates. If none are REAL, shift reports "nothing build-worthy found" with evidence, then either re-scouts a different angle/domain within budget or ends. Dressing up WEAK ideas is a failure.
-2. **Minimum bar.** Challenger score <20/30 = auto-kill; it never reaches Akshay as a recommendation. Only >=20/30 may be recommended at G1.
-3. **Already-built check.** Scouts/Investigators must check `AKSHAY_PROJECTS.md` before proposing; anything Akshay already built (e.g. WebMCP fuzzer) is dead on arrival. Orchestrator asks Akshay to extend that list whenever he mentions a past project.
-4. **No meta-tools by default.** No tools about the Lab's/builder's own workflow (proof packs, sweepers, QA dashboards) unless Akshay explicitly asks. Hunt outward at real users.
-5. **Real detection only.** Screenshot/pixel-diff-only error detection is banned as a core mechanism — it misses logic, flow, data and state errors.
-6. **Solved-free check.** Exact-superset free incumbents kill a candidate in Phase 2, however painful the problem.
+## Idea guarantee — every shift delivers ideas to Akshay (v1.4, 2026-12-22)
+Akshay decides what to build. He cannot decide from an empty board. Shifts 4-6 returned "nothing build-worthy" — that is an ARCHITECTURE FAILURE, never a successful shift. No field (EE included) has run out of buildable things; v1.3 hunted only for startup-shaped gaps and killed everything else.
+1. **Exactly 3 opportunities reach Gate G1 in the Space, every shift** (unless Akshay says Lab off). "Nothing found" is a banned ending.
+2. **Wide lenses, always.** Scouts must cover, across the three of them: real problems; manual/expensive workflows; new capabilities/APIs/models; open datasets worth exploring; simulators / explorers / try-to-break-it tools; combinations of two existing things; local/niche workflows. A domain is never only "ML classifier product" or only "complaints" — e.g. AI-in-EE also means datasets, failure explorers, measurement tools, simulators, standards/compliance helpers, lab/education tools.
+3. **Existing free tool does NOT kill.** Investigators must name the twist/integration/personal angle, or honestly say the value is learning/demo. DEAD is only for: impossible in one build, data/API actually inaccessible or licence-blocked (verified from the actual files/endpoints, not descriptions), already built by Akshay (check AKSHAY_PROJECTS.md), illegal/unsafe, or generic tracker/planner/MVP. Payer/distribution are NOT required and never kill a candidate.
+4. **Mandatory re-scout rounds.** If fewer than 3 candidates survive Phase 2, orchestrator automatically runs Round 2 with different subdomains/angles, then Round 3 broadening to adjacent areas while keeping the domain core — inside the same shift, without asking. Ending empty instead of re-scouting is a violation.
+5. **Honest labels, no dressing up.** Inventor always produces 3 from the best available candidates, each labelled Strong / Promising / Experimental with the weakness stated plainly. Weak labelled weak is fine; weak dressed as strong is failure; zero ideas is worse.
+6. **Challenger advises, Akshay decides.** No auto-kill, no minimum score, nothing hidden. Challenger scores 1-5: Demo wow, Usefulness, Evidence/data verified, Gap/twist, Buildability in one Antigravity session, Akshay-fit/learn value (/30), gives strongest risk per idea, ranks them, recommends 1. All 3 still reach G1.
+7. **Verify before G1.** Data/API access + licence + labels/split (where relevant) checked from actual files/endpoints before recommending. One-session build scope confirmed. (OPP-004 lesson.)
+8. Kept bans: generic builds, already-built-by-Akshay, meta-tools about the Lab/builder unless Akshay asks, screenshot/pixel-diff-only detection as core mechanism, Instagram-fixated ideas.
+Success for discovery = 3 ideas in the Space at G1 with scores + one recommendation. Akshay killing all 3 is his right and a fine outcome. Returning zero is not.
 
 ## 2. The org chart (predefined agents)
 
@@ -83,7 +86,7 @@ Rules for all departments:
 Phase 0  INTAKE        Orchestrator only. No subagents.
 Phase 1  DISCOVER      Scout A + B + C in PARALLEL (3 subagents, one message)
 Phase 2  INVESTIGATE   1 Investigator per shortlisted candidate, PARALLEL (max 6)
-Phase 3  INVENT        Inventor (1 subagent) -> up to 3 opportunities
+Phase 3  INVENT        Inventor (1 subagent) -> exactly 3 opportunities (re-scout rounds first if <3 survive)
 Phase 4  CHALLENGE     Challenger (1 subagent, fresh context) -> scores + kill reasons
 GATE G1  AKSHAY        Approve / kill / redirect the recommended opportunity. Shift PAUSES here.
 Phase 5  SPEC          Builder Liaison (1 subagent) -> CLONE_TASKS.md task
@@ -96,7 +99,7 @@ GATE G5  AKSHAY FINAL  Only Akshay decides a task/project is DONE. Antigravity D
 Phase 8  LEARN+REPORT  Standards & Learning + Orchestrator report, Space update, IDLE. Only after G5.
 ```
 
-A shift may legitimately end at G1 (Akshay kills all 3) or Phase 4 (Challenger kills all 3 with evidence). That is a successful shift: report says why, lessons recorded, no build forced.
+A shift ends discovery at G1 with exactly 3 opportunities in the Space. Akshay may kill all 3 — fine. Challenger never kills ideas away from Akshay, and 'nothing found' is an architecture failure requiring re-scout rounds, not an ending.
 
 Default budget split (60 min): Intake 5, Discover 15, Investigate 15, Invent 10, Challenge 10, Report 5. Build/QA time is Akshay/Antigravity-paced and does not burn the research budget. If budget runs out mid-phase, orchestrator finishes the current handoff, skips to report, and marks unfinished work as next-shift input.
 
@@ -110,16 +113,16 @@ Default budget split (60 min): Intake 5, Discover 15, Investigate 15, Invent 10,
 5. Tell Akshay in one line: shift started, domain, budget, departments spawning.
 
 ### Phase 1 — Discover (Scouts A/B/C parallel)
-Each Scout returns 5–10 raw candidates in the candidate schema (`templates/opportunity.md`, candidate section). Orchestrator deduplicates, drops anything violating STANDARDS (generic tracker/planner/MVP, Instagram-fixated, needs paid APIs without approval), shortlists max 6 by evidence strength + buildability in one Antigravity build.
+Each Scout returns 5–10 raw candidates. Across Scouts, all v1.4 lenses must be covered (problems, workflows, new capabilities, open datasets, simulators/explorers, combinations, local/niche). Orchestrator deduplicates, drops STANDARDS violations, shortlists max 6 by demo value + evidence + one-build buildability.
 
 ### Phase 2 — Investigate (Investigators parallel)
-One Investigator per shortlisted candidate. Verifies: problem is real (≥3 independent evidence sources), existing solutions + prices + specific gap, who pays/suffers, smallest wedge. Kills candidates whose evidence collapses. Output: investigation schema per candidate.
+One Investigator per shortlisted candidate. Verifies evidence, existing solutions + twist, and ACTUAL data/API access + licence. Verdict BUILDABLE / BUILDABLE-WITH-TWIST / DEAD (DEAD only per v1.4 rule 3; existing free tool and no payer/distribution never kill). If <3 survive, orchestrator runs mandatory re-scout Round 2/3 with new angles before Phase 3.
 
 ### Phase 3 — Invent (Inventor)
-From surviving candidates, produce up to 3 opportunities (REAL candidates only; zero is an honest result) (`OPP-###`): problem, evidence, existing solutions, proposed invention, prototype scope (one build), what it deliberately does NOT do, success signal. Space: `addopportunity` ×3.
+Produce EXACTLY 3 opportunities (`OPP-###`) from the best available candidates, labelled Strong/Promising/Experimental honestly: problem, evidence, existing solutions + twist, proposed invention, prototype scope (one build), non-goals, success signal. Space: `addopportunity` ×3.
 
 ### Phase 4 — Challenge (Challenger, fresh context)
-Attacks each opportunity and scores 1–5 on: Problem pain, Evidence strength, Gap vs incumbents, Buildability (one build), Distribution path, Akshay-fit (crazy/useful, not generic). Total /30. Must give a kill reason attempt for each. Recommends 1, or kills all with reasons. Space: `addqaverdict` (challenge verdict) per opportunity.
+Scores each 1–5 on: Demo wow, Usefulness, Evidence/data verified, Gap/twist, Buildability (one build), Akshay-fit/learn value. Total /30. Gives strongest risk per idea, ranks all 3, recommends 1. Advisory only — no auto-kill, no minimum bar, all 3 reach Akshay. Space: `addqaverdict` per opportunity.
 
 ### Gate G1 — Akshay decides
 Orchestrator presents: 3 opportunities, scores, recommendation, prototype scope. Akshay: approve / kill / redirect (Space buttons or chat). Shift pauses. No spec, no push before approval.
@@ -162,7 +165,7 @@ Standards agent: lessons, proposed STANDARDS.md additions, architecture violatio
 ## 7. Failure handling
 
 - Subagent returns malformed/empty: re-spawn once with schema; second failure → orchestrator does that phase itself and logs an architecture lesson.
-- Evidence collapses for all candidates: end shift at Phase 4 with kill report. Do not invent opportunities.
+- Fewer than 3 candidates survive: mandatory re-scout rounds with different angles/subdomains, then adjacent broadening, until 3 opportunities exist. Never end a shift with zero ideas.
 - Antigravity BLOCKED: QA/Liaison reads exact error, presents to Akshay; corrected task (new TASK_ID, same project) only within the lock. Fix rounds uncapped until Akshay closes the project.
 - Repo/Space disagreement or dirty state: stop, reconcile, report. Never force-push, never merge to main to "fix" state.
 - Budget exhausted: finish current handoff, report, IDLE. Unfinished candidates carry to next shift intake.
