@@ -1,6 +1,6 @@
 # Innovation Lab — Architecture v1
 
-Status: PREDEFINED. Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
+Status: PREDEFINED v1.1 (2026-12-22 — Akshay final-acceptance lock). Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
 
 Owner/CEO: Akshay. Operations: Muse (orchestrator). Engineering: Antigravity IDE agent (visible, via `/clone-loop`). Source of truth: this repo + Innovation Lab Space. Discussion home: Innovation Lab chat.
 
@@ -19,6 +19,17 @@ Akshay says one of:
 Steering mid-shift (`drop that`, `dig deeper here`, `only free tools`) is applied at the next phase boundary and logged in the shift file.
 
 No shift ever starts without Akshay saying so. No schedule exists unless Akshay creates one.
+
+## 1A. Single-project lock + Akshay final acceptance (absolute)
+
+Example: Akshay approves "SOC estimation of EV using DL" -> task pushed -> Antigravity builds -> Antigravity labels it DONE and pushes code -> Muse/QA runs and tests it locally. **None of that makes it done.**
+
+- Only Akshay can declare a task/project DONE (or killed). Antigravity's DONE label means only `BUILDER_CLAIMED_DONE`. QA PASS/NEEDS WORK/FAIL is only a recommendation to Akshay.
+- From Gate G1 approval until Akshay says done/kill, the Lab is **LOCKED** on that one project: no next shift, no new opportunity hunt, no new project task, at any cost. `Lab on` during lock is refused with a status report naming the locked project and what Akshay needs to decide.
+- Reason: parallel projects would collide in Antigravity/repo and mix codebases. One active project, one active TASK_ID, ever.
+- Fix rounds are **not capped** (the old max-2 rule is deleted). Loop: build -> QA recommendation -> Akshay decides fix / done / kill -> repeat until Akshay closes it. Each fix is a new TASK_ID for the SAME project; lock stays on.
+- Shift stays open (not IDLE, no final report) until G5. Interim reports are allowed; closing is not.
+- Lock states: `SHIFT_RUNNING -> AWAITING_G1 -> TASK_READY -> BUILDING -> BUILDER_CLAIMED_DONE -> QA_REVIEW -> AWAITING_AKSHAY_FINAL -> (FIX_REQUESTED -> BUILDING ... ) -> AKSHAY_DONE / AKSHAY_KILLED -> IDLE`.
 
 ## 2. The org chart (predefined agents)
 
@@ -56,9 +67,11 @@ GATE G1  AKSHAY        Approve / kill / redirect the recommended opportunity. Sh
 Phase 5  SPEC          Builder Liaison (1 subagent) -> CLONE_TASKS.md task
 GATE G2  PUSH          Orchestrator pushes task to clone-loop branch (GitHub approval tap)
 Phase 6  BUILD         Antigravity IDE agent (Akshay types /clone-loop). Lab waits; no polling spam.
-Phase 7  QA            QA Verifier (1 subagent) tests the pushed result as a human.
-         └─ NEEDS WORK/FAIL -> Builder Liaison writes fix task -> back to Phase 6. Max 2 fix rounds, then escalate to Akshay.
-Phase 8  LEARN+REPORT  Standards & Learning (1 subagent) + Orchestrator writes shift report, updates Space, status IDLE.
+Phase 7  QA            QA Verifier (1 subagent) tests the pushed result as a human. Verdict is a RECOMMENDATION only.
+GATE G5  AKSHAY FINAL  Only Akshay decides a task/project is DONE. Antigravity DONE and QA PASS never close a task.
+         └─ Akshay says fix -> Builder Liaison writes fix task (same project, new TASK_ID) -> back to Phase 6. NO cap on fix rounds.
+         └─ Akshay says done/kill -> task closes, lock releases.
+Phase 8  LEARN+REPORT  Standards & Learning + Orchestrator report, Space update, IDLE. Only after G5.
 ```
 
 A shift may legitimately end at G1 (Akshay kills all 3) or Phase 4 (Challenger kills all 3 with evidence). That is a successful shift: report says why, lessons recorded, no build forced.
@@ -69,7 +82,7 @@ Default budget split (60 min): Intake 5, Discover 15, Investigate 15, Invent 10,
 
 ### Phase 0 — Intake (Orchestrator)
 1. Read: `ARCHITECTURE.md` (this file), `STANDARDS.md`, `CLONE_TASKS.md`, latest file in `shifts/`, Innovation Lab Space state (`getstate`).
-2. Confirm no other shift is ON SHIFT and no build task is READY/building. If one is, report that instead of starting.
+2. Confirm Lab is IDLE and no project lock exists (no approved task awaiting Akshay final acceptance). If locked, refuse the new shift, report the locked project + pending decision. Never start a next shift over an unclosed project.
 3. Create shift ID `SHIFT-###` (next number), record domain + budget + start time.
 4. Space: `startshift`. Repo: create `shifts/SHIFT-###.md` from `templates/shift-report.md` at report time (not before — no empty files).
 5. Tell Akshay in one line: shift started, domain, budget, departments spawning.
@@ -99,9 +112,12 @@ Orchestrator pushes `CLONE_TASKS.md` (STATUS: READY) to `clone-loop` branch. Git
 Visible IDE agent only. No headless CLI, no watcher auto-start. Antigravity builds, runs acceptance checks, marks DONE/BLOCKED with exact error, commits, pushes to `clone-loop`. Never merges to `main`.
 
 ### Phase 7 — QA (QA Verifier)
-Orchestrator checks repo when Akshay says built / task shows DONE. QA Verifier clones/pulls, builds, runs, and tests as a human product tester: does it work, is output quality meaningful, UI/UX polish, edge cases, acceptance criteria one by one. Verdict PASS / NEEDS WORK / FAIL with evidence. Space: `addqaverdict`. NEEDS WORK/FAIL → fix task via Builder Liaison, max 2 rounds, then escalate.
+Orchestrator checks repo when Akshay says built / task shows DONE. QA Verifier clones/pulls, builds, runs, and tests as a human product tester: does it work, is output quality meaningful, UI/UX polish, edge cases, acceptance criteria one by one. Verdict PASS / NEEDS WORK / FAIL with evidence — a recommendation to Akshay, never a closure. Space: `addqaverdict`. Then Gate G5: Akshay decides fix / done / kill. Fix rounds uncapped, same project, lock retained.
 
-### Phase 8 — Learn + Report (Standards + Orchestrator)
+### Gate G5 — Akshay final acceptance
+Orchestrator presents QA verdict + evidence + how to try it. Akshay replies done / fix: <what> / kill. Only done/kill releases the lock. Silence = still locked; never assume done.
+
+### Phase 8 — Learn + Report (Standards + Orchestrator, only after G5)
 Standards agent: lessons, proposed STANDARDS.md additions, architecture violations if any. Orchestrator: writes `shifts/SHIFT-###.md`, updates Space (`updateshiftreport`, `addstandard`, `logactivity`, `stopshift`), pushes shift file to `clone-loop`, reports to Akshay: 3 opportunities, scores, decision, build/QA status, lessons, open decisions. Status back to IDLE.
 
 ## 5. IDs and state
@@ -119,12 +135,13 @@ Standards agent: lessons, proposed STANDARDS.md additions, architecture violatio
 | G2 | Akshay | GitHub push approval tap |
 | G3 | Akshay | Starting Antigravity (`/clone-loop`) |
 | G4 | Akshay | Merge to `main`, anything external (post/email/spend/signup) |
+| G5 | Akshay | **Final acceptance: task/project is DONE or killed. Only Akshay. Releases the single-project lock.** |
 
 ## 7. Failure handling
 
 - Subagent returns malformed/empty: re-spawn once with schema; second failure → orchestrator does that phase itself and logs an architecture lesson.
 - Evidence collapses for all candidates: end shift at Phase 4 with kill report. Do not invent opportunities.
-- Antigravity BLOCKED: QA/Liaison reads exact error, writes corrected task (new TASK_ID), max 2 rounds, then Akshay decides.
+- Antigravity BLOCKED: QA/Liaison reads exact error, presents to Akshay; corrected task (new TASK_ID, same project) only within the lock. Fix rounds uncapped until Akshay closes the project.
 - Repo/Space disagreement or dirty state: stop, reconcile, report. Never force-push, never merge to main to "fix" state.
 - Budget exhausted: finish current handoff, report, IDLE. Unfinished candidates carry to next shift intake.
 
@@ -145,4 +162,4 @@ projects/                built prototypes (created by Antigravity tasks)
 
 ## 9. What "done" means for a shift
 
-Report delivered + Space updated + shift file pushed + status IDLE + open decisions listed for Akshay. A shift that only researched and never reported is not done.
+Akshay declared done/kill at G5 + report delivered + Space updated + shift file pushed + status IDLE + open decisions listed. Before G5 the shift is open and locked, however complete Antigravity/QA claim it is. A shift that only researched and never reported is not done.

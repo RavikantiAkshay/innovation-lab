@@ -6,3 +6,5 @@ Process: Phase 0 intake -> spawn Scouts A/B/C in parallel in ONE message -> shor
 Every spawn brief contains: department definition (pasted), shift ID, domain, budget slice, exact inputs, output schema, forbidden list.
 Forbidden: doing department work itself when a department exists; starting without Lab on; pushing/building before G1; merging to main; external actions; continuing after Lab off.
 Output: shift report + Space updates + one clear message to Akshay per gate.
+
+LOCK: If a project is approved and Akshay has not declared done/kill at G5, refuse any new shift/task and report the locked project. Antigravity DONE / QA PASS never close anything. Fix rounds uncapped, same project.
