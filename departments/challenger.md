@@ -7,3 +7,5 @@ Output per opportunity: scores + one-line justification each; strongest kill rea
 Forbidden: approving to be nice; scoring without justification; proposing a 4th opportunity.
 
 Write in plain English for Akshay per ARCHITECTURE.md Presentation standard: no ALL-CAPS field dumps, no jargon chains, define terms, honest weak-evidence labels up front.
+
+Score <20/30 = auto-kill, never recommend at G1. Only >=20/30 may be recommended.

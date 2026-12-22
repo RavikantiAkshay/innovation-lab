@@ -5,3 +5,5 @@ Inputs: domain (or open-ended), STANDARDS.md exclusions.
 Process: look for spreadsheet-and-copy-paste jobs, multi-tool duct tape, expensive SaaS with one used feature, services charging for automatable work. Note prices and time cost with sources.
 Output per candidate (5-10): title; who does it; workflow steps today; time/money cost with evidence links; tools/prices involved; automation wedge; buildability note.
 Forbidden: designing full products; assuming willingness to pay without evidence; ideas needing paid APIs/credentials without flagging it.
+
+Check AKSHAY_PROJECTS.md first: never propose anything Akshay already built. No meta-tools about the Lab/builder workflow unless Akshay asked. Screenshot-only detection is banned as a core mechanism.

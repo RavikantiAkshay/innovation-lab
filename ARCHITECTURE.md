@@ -1,6 +1,6 @@
 # Innovation Lab — Architecture v1
 
-Status: PREDEFINED v1.2 (2026-12-22 — Akshay final-acceptance lock + plain-English presentation standard). Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
+Status: PREDEFINED v1.3 (2026-12-22 — lock + plain English + quality gate). Every shift runs exactly this architecture. No improvising the org chart, spawn order, handoffs, or gates. Changes to this file require Akshay's approval and a version bump.
 
 Owner/CEO: Akshay. Operations: Muse (orchestrator). Engineering: Antigravity IDE agent (visible, via `/clone-loop`). Source of truth: this repo + Innovation Lab Space. Discussion home: Innovation Lab chat.
 
@@ -44,6 +44,15 @@ Required shape for each opportunity:
 8. **Challenger score + recommendation** in plain words.
 Same rule for shift reports, QA verdicts and build tasks: short sentences, concrete nouns, define any technical term first use, numbers with meaning. If Akshay has to decode it, the department failed — orchestrator rewrites before presenting.
 
+## Quality gate — no forced weak ideas (v1.3, 2026-12-22)
+Learned from Developer tools shift: Phase 2 found 0 REAL candidates, Inventor still manufactured 3 WEAK opportunities (12-18/30), Akshay killed all. Never again.
+1. **No forced 3.** Inventor produces UP TO 3 opportunities, only from REAL candidates. If none are REAL, shift reports "nothing build-worthy found" with evidence, then either re-scouts a different angle/domain within budget or ends. Dressing up WEAK ideas is a failure.
+2. **Minimum bar.** Challenger score <20/30 = auto-kill; it never reaches Akshay as a recommendation. Only >=20/30 may be recommended at G1.
+3. **Already-built check.** Scouts/Investigators must check `AKSHAY_PROJECTS.md` before proposing; anything Akshay already built (e.g. WebMCP fuzzer) is dead on arrival. Orchestrator asks Akshay to extend that list whenever he mentions a past project.
+4. **No meta-tools by default.** No tools about the Lab's/builder's own workflow (proof packs, sweepers, QA dashboards) unless Akshay explicitly asks. Hunt outward at real users.
+5. **Real detection only.** Screenshot/pixel-diff-only error detection is banned as a core mechanism — it misses logic, flow, data and state errors.
+6. **Solved-free check.** Exact-superset free incumbents kill a candidate in Phase 2, however painful the problem.
+
 ## 2. The org chart (predefined agents)
 
 | # | Agent | Type | One job |
@@ -74,7 +83,7 @@ Rules for all departments:
 Phase 0  INTAKE        Orchestrator only. No subagents.
 Phase 1  DISCOVER      Scout A + B + C in PARALLEL (3 subagents, one message)
 Phase 2  INVESTIGATE   1 Investigator per shortlisted candidate, PARALLEL (max 6)
-Phase 3  INVENT        Inventor (1 subagent) -> exactly 3 opportunities
+Phase 3  INVENT        Inventor (1 subagent) -> up to 3 opportunities
 Phase 4  CHALLENGE     Challenger (1 subagent, fresh context) -> scores + kill reasons
 GATE G1  AKSHAY        Approve / kill / redirect the recommended opportunity. Shift PAUSES here.
 Phase 5  SPEC          Builder Liaison (1 subagent) -> CLONE_TASKS.md task
@@ -107,7 +116,7 @@ Each Scout returns 5–10 raw candidates in the candidate schema (`templates/opp
 One Investigator per shortlisted candidate. Verifies: problem is real (≥3 independent evidence sources), existing solutions + prices + specific gap, who pays/suffers, smallest wedge. Kills candidates whose evidence collapses. Output: investigation schema per candidate.
 
 ### Phase 3 — Invent (Inventor)
-From surviving candidates, produce exactly 3 opportunities (`OPP-###`): problem, evidence, existing solutions, proposed invention, prototype scope (one build), what it deliberately does NOT do, success signal. Space: `addopportunity` ×3.
+From surviving candidates, produce up to 3 opportunities (REAL candidates only; zero is an honest result) (`OPP-###`): problem, evidence, existing solutions, proposed invention, prototype scope (one build), what it deliberately does NOT do, success signal. Space: `addopportunity` ×3.
 
 ### Phase 4 — Challenge (Challenger, fresh context)
 Attacks each opportunity and scores 1–5 on: Problem pain, Evidence strength, Gap vs incumbents, Buildability (one build), Distribution path, Akshay-fit (crazy/useful, not generic). Total /30. Must give a kill reason attempt for each. Recommends 1, or kills all with reasons. Space: `addqaverdict` (challenge verdict) per opportunity.
