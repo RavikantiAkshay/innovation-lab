@@ -15,14 +15,23 @@
   const CAR_HEIGHT_PX = 82;
   const STEP_DELAY_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 40 : 620;
 
+  const DEFAULT_EMPTY_HTML =
+    'Choose faults (or leave empty for a baseline trip), then press <strong>Run scenario</strong> to watch all 7 safeguards step through in order.';
+  const INVALIDATED_MESSAGE =
+    'Faults changed — run the scenario again to see the new result.';
+
   const state = {
     faultStack: [],
     selectedFix: null,
     originalResult: null,
     replayResult: null,
+    isPlaying: false,
+    playbackToken: 0,
     playbackTimer: null,
     playbackRun: null,
+    playbackMode: null,
     playbackIndex: -1,
+    invalidated: false,
   };
 
   // DOM refs
@@ -96,11 +105,17 @@
     return outcome === 'trapped' ? 'TRAPPED' : 'NOT TRAPPED';
   }
 
-  function clearPlaybackTimer() {
+  function cancelPlayback() {
+    state.playbackToken += 1;
     if (state.playbackTimer !== null) {
       window.clearTimeout(state.playbackTimer);
       state.playbackTimer = null;
     }
+    state.isPlaying = false;
+    state.playbackRun = null;
+    state.playbackMode = null;
+    state.playbackIndex = -1;
+    skipBtn.hidden = true;
   }
 
   function renderFaultControls() {
@@ -195,7 +210,7 @@
       input.checked = state.selectedFix === fix.id;
       input.addEventListener('change', () => {
         state.selectedFix = fix.id;
-        updateReplayControls();
+        updateControls();
       });
 
       const body = document.createElement('span');
@@ -228,12 +243,62 @@
     }
   }
 
-  function invalidateReplayLockIfFaultsChanged() {
+  function clearDisplayedOutputs() {
+    timelineListEl.innerHTML = '';
+
+    resultCardEl.hidden = true;
+    resultCardEl.className = 'result-card';
+    resultOutcomeBadgeEl.textContent = '';
+    resultJourneyBadgeEl.textContent = '';
+    resultHazardBadgeEl.hidden = true;
+    resultHeadlineEl.textContent = '';
+    resultTurningPointEl.textContent = '';
+    resultExplanationEl.textContent = '';
+
+    comparisonAreaEl.hidden = true;
+    diffSummaryEl.textContent = '';
+    origFixPillEl.textContent = '';
+    origOutcomeEl.textContent = '';
+    origJourneyEl.textContent = '';
+    origTpEl.textContent = '';
+    repFixPillEl.textContent = '';
+    repOutcomeEl.textContent = '';
+    repJourneyEl.textContent = '';
+    repTpEl.textContent = '';
+  }
+
+  function hasAnyRunState() {
+    return (
+      state.isPlaying ||
+      state.playbackRun !== null ||
+      state.originalResult !== null ||
+      state.replayResult !== null ||
+      !resultCardEl.hidden ||
+      timelineListEl.children.length > 0
+    );
+  }
+
+  function invalidatePreviousRun(promptMessage) {
+    const hadRun = hasAnyRunState();
+    cancelPlayback();
     state.originalResult = null;
     state.replayResult = null;
-    comparisonAreaEl.hidden = true;
-    viewOriginalBtn.hidden = true;
-    updateReplayControls();
+    clearDisplayedOutputs();
+
+    if (hadRun || state.invalidated) {
+      state.invalidated = true;
+      timelineEmptyEl.hidden = false;
+      timelineEmptyEl.classList.add('is-invalidated');
+      timelineEmptyEl.textContent = promptMessage || INVALIDATED_MESSAGE;
+      resetShaftIdle(true);
+    } else {
+      timelineEmptyEl.hidden = false;
+      timelineEmptyEl.classList.remove('is-invalidated');
+      timelineEmptyEl.innerHTML = DEFAULT_EMPTY_HTML;
+      resetShaftIdle(false);
+    }
+
+    updateControls();
   }
 
   function toggleFault(faultId) {
@@ -243,7 +308,7 @@
     } else {
       state.faultStack.splice(idx, 1);
     }
-    invalidateReplayLockIfFaultsChanged();
+    invalidatePreviousRun(INVALIDATED_MESSAGE);
     renderFaultControls();
     renderStackList();
   }
@@ -252,19 +317,36 @@
     const idx = state.faultStack.indexOf(faultId);
     if (idx !== -1) {
       state.faultStack.splice(idx, 1);
-      invalidateReplayLockIfFaultsChanged();
+      invalidatePreviousRun(INVALIDATED_MESSAGE);
       renderFaultControls();
       renderStackList();
     }
   }
 
-  function updateReplayControls() {
-    const unlocked = state.originalResult !== null;
+  function updateControls() {
+    const busy = state.isPlaying;
+    const unlocked = !busy && state.originalResult !== null;
+
+    runBtn.disabled = busy;
+    runBtn.textContent =
+      busy && state.playbackMode === 'original' ? 'Running…' : 'Run scenario';
+    demoBtn.disabled = busy;
+
     replayFieldsetEl.disabled = !unlocked;
     replayBtn.disabled = !unlocked || !state.selectedFix;
+    replayBtn.textContent =
+      busy && state.playbackMode === 'replay' ? 'Replaying…' : 'Replay with one fix';
 
-    if (!unlocked) {
-      replayLockNoteEl.textContent = 'Run a scenario first to unlock one-fix replay.';
+    viewOriginalBtn.disabled = busy;
+    viewOriginalBtn.hidden = state.replayResult === null;
+
+    if (busy) {
+      replayLockNoteEl.textContent =
+        'Playback in progress — one-fix replay unlocks after the final timeline event and result appear.';
+    } else if (!state.originalResult) {
+      replayLockNoteEl.textContent = state.invalidated
+        ? 'Faults changed — run the scenario again to unlock one-fix replay.'
+        : 'Run a scenario first to unlock one-fix replay.';
     } else if (!state.selectedFix) {
       replayLockNoteEl.textContent =
         'Pick exactly one fix below to replay the exact same fault stack.';
@@ -317,7 +399,7 @@
     );
   }
 
-  function resetShaftIdle() {
+  function resetShaftIdle(isInvalidated) {
     applyShaftCue(
       {
         carFloor: 0,
@@ -327,11 +409,11 @@
         buzzer: false,
         trapped: false,
         tripHazard: false,
-        statusLabel: 'Ready to run',
+        statusLabel: isInvalidated ? 'Run again to update' : 'Ready to run',
       },
       0
     );
-    modeBadgeEl.textContent = 'Standby';
+    modeBadgeEl.textContent = isInvalidated ? 'Invalidated' : 'Standby';
     progressFillEl.style.width = '0%';
     skipBtn.hidden = true;
   }
@@ -437,10 +519,14 @@
     repTpEl.textContent = `Turning point: ${rep.turningPoint}`;
   }
 
-  function finishPlayback() {
-    clearPlaybackTimer();
+  function finishPlayback(token) {
+    if (!state.playbackRun || (token !== undefined && token !== state.playbackToken)) {
+      return;
+    }
+
     const res = state.playbackRun;
-    if (!res) return;
+    const mode = state.playbackMode;
+    cancelPlayback();
 
     timelineListEl.innerHTML = '';
     res.timeline.forEach((ev, idx) => {
@@ -453,19 +539,30 @@
 
     renderResultCard(res);
 
-    if (res.fix !== null && state.originalResult) {
-      renderComparison(state.originalResult, res);
+    if (mode === 'original') {
+      state.originalResult = res;
+      if (state.replayResult) {
+        renderComparison(state.originalResult, state.replayResult);
+      }
+    } else if (mode === 'replay' && state.originalResult) {
+      state.replayResult = res;
+      renderComparison(state.originalResult, state.replayResult);
+    } else if (mode === 'rewatch' && state.originalResult && state.replayResult) {
+      renderComparison(state.originalResult, state.replayResult);
     }
-    updateReplayControls();
+
+    updateControls();
   }
 
-  function stepPlayback() {
-    const res = state.playbackRun;
-    if (!res) return;
+  function stepPlayback(token) {
+    if (!state.isPlaying || !state.playbackRun || token !== state.playbackToken) {
+      return;
+    }
 
+    const res = state.playbackRun;
     state.playbackIndex += 1;
     if (state.playbackIndex >= res.timeline.length) {
-      finishPlayback();
+      finishPlayback(token);
       return;
     }
 
@@ -481,17 +578,22 @@
     const pct = Math.round(((state.playbackIndex + 1) / res.timeline.length) * 100);
     progressFillEl.style.width = `${pct}%`;
 
-    state.playbackTimer = window.setTimeout(stepPlayback, STEP_DELAY_MS);
+    state.playbackTimer = window.setTimeout(() => stepPlayback(token), STEP_DELAY_MS);
   }
 
-  function playScenario(res, modeLabel) {
-    clearPlaybackTimer();
+  function playScenario(res, modeLabel, mode) {
+    cancelPlayback();
+    const token = state.playbackToken;
+    state.isPlaying = true;
     state.playbackRun = res;
+    state.playbackMode = mode;
     state.playbackIndex = -1;
 
     timelineEmptyEl.hidden = true;
+    timelineEmptyEl.classList.remove('is-invalidated');
     timelineListEl.innerHTML = '';
     resultCardEl.hidden = true;
+    comparisonAreaEl.hidden = true;
     modeBadgeEl.textContent = modeLabel;
     skipBtn.hidden = false;
     progressFillEl.style.width = '0%';
@@ -510,20 +612,24 @@
       0
     );
 
-    stepPlayback();
+    updateControls();
+    stepPlayback(token);
   }
 
   function handleRunOriginal() {
+    if (state.isPlaying) return;
     const res = runScenario(state.faultStack, null);
-    state.originalResult = res;
+    state.originalResult = null;
     state.replayResult = null;
-    comparisonAreaEl.hidden = true;
-    viewOriginalBtn.hidden = true;
-    updateReplayControls();
-    playScenario(res, 'Original run');
+    state.invalidated = false;
+    clearDisplayedOutputs();
+    playScenario(res, 'Original run', 'original');
   }
 
   function handleDemo() {
+    if (state.isPlaying) return;
+    invalidatePreviousRun(INVALIDATED_MESSAGE);
+    state.invalidated = false;
     state.faultStack = Array.from(DEMO_SCENARIO.faults);
     state.selectedFix = DEMO_SCENARIO.recommendedFix;
     renderFaultControls();
@@ -533,32 +639,22 @@
   }
 
   function handleReplayWithFix() {
-    if (!state.originalResult || !state.selectedFix) return;
+    if (state.isPlaying || !state.originalResult || !state.selectedFix) return;
     const replayRes = runScenario(state.originalResult.faults, state.selectedFix);
-    state.replayResult = replayRes;
-    playScenario(replayRes, 'One-fix replay');
+    state.replayResult = null;
+    playScenario(replayRes, 'One-fix replay', 'replay');
   }
 
   function handleRewatchOriginal() {
-    if (!state.originalResult) return;
-    playScenario(state.originalResult, 'Original run');
+    if (state.isPlaying || !state.originalResult) return;
+    playScenario(state.originalResult, 'Original run', 'rewatch');
   }
 
   function handleClearStack() {
-    clearPlaybackTimer();
     state.faultStack = [];
-    state.originalResult = null;
-    state.replayResult = null;
-    state.playbackRun = null;
-    timelineListEl.innerHTML = '';
-    timelineEmptyEl.hidden = false;
-    resultCardEl.hidden = true;
-    comparisonAreaEl.hidden = true;
-    viewOriginalBtn.hidden = true;
+    invalidatePreviousRun(INVALIDATED_MESSAGE);
     renderFaultControls();
     renderStackList();
-    resetShaftIdle();
-    updateReplayControls();
   }
 
   // Wire listeners
@@ -567,12 +663,12 @@
   clearStackBtn.addEventListener('click', handleClearStack);
   replayBtn.addEventListener('click', handleReplayWithFix);
   viewOriginalBtn.addEventListener('click', handleRewatchOriginal);
-  skipBtn.addEventListener('click', finishPlayback);
+  skipBtn.addEventListener('click', () => finishPlayback(state.playbackToken));
 
   // Initial render
   renderFaultControls();
   renderStackList();
   renderFixOptions();
-  resetShaftIdle();
-  updateReplayControls();
+  resetShaftIdle(false);
+  updateControls();
 })();

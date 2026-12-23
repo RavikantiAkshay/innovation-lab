@@ -358,8 +358,8 @@
           'overload-switch',
           5,
           'Overload switch',
-          'Weight exceeds rated capacity. The overload buzzer sounds, doors stay open, and the lift refuses to start.',
-          'failed',
+          'Load exceeds rated capacity. The overload switch correctly detected the overload, sounded the buzzer, kept the doors open, and refused to start the lift.',
+          'acted',
           {
             carFloor: 0,
             doors: 'open',
@@ -377,7 +377,7 @@
           'normal-travel',
           9,
           'Normal travel',
-          'Lift refuses to move while overloaded so the car remains at Ground floor.',
+          'Not started because the overload switch correctly held the car at Ground floor while overloaded.',
           'not-needed',
           {
             carFloor: 0,
@@ -470,9 +470,9 @@
       );
 
       turningPoint =
-        'Overload switch — the car exceeded rated capacity, so the buzzer sounded and refused to start the lift.';
+        'Overload switch — it correctly detected excess weight, sounded the buzzer, and refused to start the lift.';
       explanation =
-        'No one is trapped because the lift stayed parked at Ground floor with doors open. The journey failed when the overload switch detected too much weight, sounded the buzzer, and blocked departure until excess passengers step out.' +
+        'No one is trapped because the overload switch did its job: it sounded the buzzer and kept the lift parked at Ground floor with doors open. The journey failed safely until excess passengers step out and the load is back within rated capacity.' +
         describeIrrelevantFix(fixObj, 'the overloaded lift car');
     } else {
       // Steps 1 & 2 pass; lift begins travelling from Ground (0) toward Floor 3.

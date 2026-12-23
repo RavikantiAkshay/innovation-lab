@@ -1099,6 +1099,14 @@ body {
   color: var(--ink-muted);
 }
 
+.empty-callout.is-invalidated {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  border-style: dashed;
+  color: #5c3704;
+  font-weight: 600;
+}
+
 /* Result Card */
 .result-card {
   margin-top: 12px;

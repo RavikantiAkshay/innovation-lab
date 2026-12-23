@@ -134,13 +134,18 @@ test('single fault: dusty-door-curtain -> not-trapped, failed, doors reopen', ()
   assert.match(res.turningPoint, /curtain/i);
 });
 
-test('single fault: overload -> not-trapped, failed, buzzer/refusal', () => {
+test('single fault: overload -> not-trapped, journey failed, overload switch acted (buzzer/refusal)', () => {
   const res = runScenario(['overload'], null);
   assertValidTimeline(res);
   assert.strictEqual(res.outcome, 'not-trapped');
   assert.strictEqual(res.journey, 'failed');
   assert.strictEqual(res.overloadBuzzer, true);
-  assert.strictEqual(res.timeline[1].result, 'failed');
+  const overloadEv = res.timeline.find((e) => e.id === 'overload-switch');
+  assert.ok(overloadEv, 'overload-switch event must exist');
+  assert.strictEqual(overloadEv.result, 'acted');
+  assert.match(overloadEv.action, /correctly|refused|buzzer/i);
+  const travelEv = res.timeline.find((e) => e.id === 'normal-travel');
+  assert.strictEqual(travelEv.result, 'not-needed');
   assert.match(res.turningPoint, /overload/i);
   assert.match(res.explanation, /buzzer/i);
 });
@@ -217,6 +222,43 @@ test('dusty curtain blocks before overload check, and ARD rescue with mis-levell
   assert.strictEqual(ardStep.tripHazard, true);
   assert.strictEqual(ardStep.timeline[3].result, 'acted');
   assert.strictEqual(ardStep.timeline[5].result, 'failed');
+});
+
+// 11. BUILD-004 Fix 2: safeguard semantics (acted = did its job, failed = needed but unable, not-needed = untriggered)
+test('safeguard semantics: untriggered safeguards are not-needed and unused alarm is never failed', () => {
+  const baseline = runScenario([], null);
+  const ard = baseline.timeline.find((e) => e.id === 'ard-rescue');
+  const gen = baseline.timeline.find((e) => e.id === 'generator-backup');
+  const alarm = baseline.timeline.find((e) => e.id === 'alarm-intercom');
+  assert.strictEqual(ard.result, 'not-needed');
+  assert.strictEqual(gen.result, 'not-needed');
+  assert.strictEqual(alarm.result, 'not-needed');
+
+  const demo = runScenario(['power-cut', 'dead-rescue-battery'], null);
+  const demoArd = demo.timeline.find((e) => e.id === 'ard-rescue');
+  const demoAlarm = demo.timeline.find((e) => e.id === 'alarm-intercom');
+  assert.strictEqual(demoArd.result, 'failed');
+  assert.strictEqual(demoAlarm.result, 'acted');
+
+  const fixedDemo = runScenario(['power-cut', 'dead-rescue-battery'], 'new-ard-battery');
+  const fixedArd = fixedDemo.timeline.find((e) => e.id === 'ard-rescue');
+  const fixedAlarm = fixedDemo.timeline.find((e) => e.id === 'alarm-intercom');
+  assert.strictEqual(fixedArd.result, 'acted');
+  assert.strictEqual(fixedAlarm.result, 'not-needed');
+
+  for (const faults of [
+    [],
+    ['power-cut'],
+    ['dusty-door-curtain'],
+    ['dead-rescue-battery'],
+    ['overload'],
+    ['mis-levelling'],
+    ['power-cut', 'dead-rescue-battery'],
+  ]) {
+    const res = runScenario(faults, null);
+    const ev = res.timeline.find((e) => e.id === 'alarm-intercom');
+    assert.notStrictEqual(ev.result, 'failed', 'unused alarm must never be marked failed');
+  }
 });
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed`);
