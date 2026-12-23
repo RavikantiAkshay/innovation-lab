@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: DONE
 TASK_ID: BUILD-003
 SHIFT: SHIFT-007
 OPPORTUNITY: OPP-009
@@ -155,3 +155,30 @@ Completion note must state: test command output summary (pass/fail counts), that
 - All acceptance criteria verified: set `STATUS: DONE` in `CLONE_TASKS.md` (this means BUILDER_CLAIMED_DONE only — Akshay alone declares the project done), add the completion note with verification evidence, commit everything to branch `clone-loop`, and push.
 - Blocked or a criterion cannot be met: set `STATUS: BLOCKED`, record the exact error or failing criterion, commit, and push. Do not silently retry under the same TASK_ID.
 - Never merge to `main`.
+
+## Completion note (BUILD-003 — BUILDER_CLAIMED_DONE)
+
+- **Status:** `BUILDER_CLAIMED_DONE` (awaiting QA verification and Akshay's G5 final acceptance; not merged to `main`).
+- **What changed:** Built **Break the Lift** as a plain, offline static web app with no dependencies, no build step, no external APIs, and no tampering instructions. Added pure deterministic simulation engine (`sim.js`), Node test suite (`sim.test.js`), responsive architectural UI (`index.html`, `styles.css`, `app.js`), and `README.md`.
+- **Files touched:**
+  - `projects/break-the-lift/index.html` (created; includes inline SVG data-URI favicon to prevent 404s)
+  - `projects/break-the-lift/styles.css` (created; includes `[hidden] { display: none !important; }` fix caught during visual QA)
+  - `projects/break-the-lift/app.js` (created; timeline-synchronized shaft playback, ordered stack, one-fix replay side-by-side comparison)
+  - `projects/break-the-lift/sim.js` (created; pure deterministic state machine, no DOM, no randomness, no dates, no timers)
+  - `projects/break-the-lift/sim.test.js` (created; built-in `node:assert` only)
+  - `projects/break-the-lift/README.md` (created; exact run/test commands, model summary, disclaimer, LocalCircles survey line)
+  - `CLONE_TASKS.md` (status updated to `STATUS: DONE` and completion note added)
+- **Test command (`cd projects/break-the-lift && node sim.test.js`):**
+  - Exit code `0` — **16 passed, 0 failed**.
+  - Covers: 5 faults / 5 matching fixes metadata, deep-equality determinism on repeated calls, zero-fault normal journey, reference scenario (`power-cut` + `dead-rescue-battery` → `trapped`, names dead ARD rescue battery and power cut alone survivable), one-fix replay (`new-ard-battery` → `not-trapped`, ARD event `acted`), `generator-backup` override regardless of ARD state, all 5 single-fault outcomes, irrelevant fixes staying `trapped`, each matching fix resolving its single fault, fault order preservation + deduplication, `Set` input + invalid ID rejection, and combined precedence (`dusty-door-curtain` before `overload`; ARD + `mis-levelling` retaining `tripHazard: true`).
+- **Live server & browser verification (`python3 -m http.server 8000` + headless Chromium via `agent-browser` CLI):**
+  - Note: IDE `browser` subagent could not attach because Chrome remote debugging (`DevToolsActivePort`) was unavailable, so verification ran via `agent-browser` CLI against `http://localhost:8000` and screenshots were visually inspected.
+  - **Console & page errors:** 0 console errors, 0 page errors.
+  - **Network requests:** Only 4 local requests (`http://localhost:8000/`, `styles.css`, `sim.js`, `app.js` — all HTTP `200`, 0 external hosts, 0 404s after adding inline SVG favicon).
+  - **Initial desktop (`1280×800`):** `scrollW: 1265` (`innerW: 1280`, no horizontal scroll), disclaimer container bottom `115px` (fully visible without scrolling), `Replay with one fix` disabled with `"Run a scenario first to unlock one-fix replay."`, `Rewatch original` hidden (`display: none`).
+  - **Stacking & zero-fault baseline:** Added `Overloaded lift car` then `Mains power cut` → stack showed `["Overloaded lift car", "Mains power cut"]`; removed first → `["Mains power cut"]`; cleared & ran zero faults → `NOT TRAPPED`, `Journey succeeded`, 7 timeline events.
+  - **Demo preset (`Try the demo: power cut + dead rescue battery`):** Car stopped at floor `1–2` with `Power cut` and alarm active (`alarm: true`); timeline showed all 7 steps (`1. Door safety curtain` `ACTED`, `2. Overload switch` `ACTED`, `3. Normal travel` `FAILED`, `4. ARD rescue device` `FAILED`, `5. Backup generator` `NOT NEEDED`, `6. Levelling check` `NOT NEEDED`, `7. Alarm / intercom` `ACTED`); outcome `TRAPPED`, `Journey interrupted`, explanation names dead ARD rescue battery and states power cut alone is survivable.
+  - **One-fix replay (`New ARD rescue battery`):** Car descended to floor `1` with `ARD rescue`, doors `open`, alarm `false`; step `4. ARD rescue device` marked `ACTED`; side-by-side comparison showed `ORIGINAL RUN` (`TRAPPED`, `No fix`) vs `ONE-FIX REPLAY` (`NOT TRAPPED`, `Fix: New ARD rescue battery`) with banner: `Power cut + Dead ARD battery: TRAPPED → NOT TRAPPED by changing only "New ARD rescue battery".`
+  - **Mobile (`360×640`):** `scrollW: 345` (`innerW: 360`, zero horizontal scroll both initially and with comparison cards rendered); disclaimer bottom `226px` (`mastheadBottom: 237px`, both disclaimer and LocalCircles 46% self-reported line fully visible above the fold).
+- **Static checks:** Zero external URLs in HTML/CSS/JS (only `http://localhost:8000` in README); zero `Math.random`, `Date`, `setTimeout`, `setInterval`, `document`, or `window` in `sim.js`; zero tampering instructions found.
+- **Criteria not directly verified:** Physical offline mode (OS network disconnected) was not toggled; offline readiness is inferred from 0 external network requests and static scan. Visual verification of the other 4 single-fault animations (reopening dust doors, overload buzzer pill, generator blue cabin, mis-levelling step hazard bar) was not screenshot-checked in browser (their underlying `sim.js` logic and timeline results are covered by `node sim.test.js`). Clean-checkout re-clone run was not executed separately, though exact README commands (`node sim.test.js` and `python3 -m http.server 8000`) ran cleanly from `projects/break-the-lift/`.

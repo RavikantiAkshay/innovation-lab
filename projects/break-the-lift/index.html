@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Break the Lift — Apartment Lift Safeguard Simulator</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c3e52'/%3E%3Crect x='6' y='5' width='20' height='22' rx='2' fill='none' stroke='%23f8f4ea' stroke-width='2'/%3E%3Crect x='9.5' y='11' width='13' height='12' rx='1' fill='%23f5a623'/%3E%3Cline x1='16' y1='5' x2='16' y2='27' stroke='%231c3e52' stroke-width='1.5'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="An animated, offline educational simulation showing how Indian residential apartment lift safeguards act or fail when faults stack up."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="masthead">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+              <rect x="4" y="3" width="24" height="26" rx="2.5" stroke="currentColor" stroke-width="2" />
+              <line x1="16" y1="3" x2="16" y2="10" stroke="currentColor" stroke-width="1.6" />
+              <rect x="8.5" y="10" width="15" height="15" rx="1.5" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.8" />
+              <line x1="16" y1="10" x2="16" y2="25" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>Break the Lift</h1>
+            <p class="subtitle">Indian apartment lift safeguard simulator</p>
+          </div>
+        </div>
+
+        <div class="notice-strip" role="note" aria-label="Educational disclaimer and survey context">
+          <p class="disclaimer-line">
+            <strong>Disclaimer:</strong> Educational simulation only. Not safety certification or professional advice. Never tamper with real lift safeguards — call your lift maintenance provider.
+          </p>
+          <p class="context-line">
+            In a LocalCircles survey (July 2026), 46% of respondents said they or a family member had been trapped in a lift in the previous 12 months (self-reported).
+          </p>
+        </div>
+      </header>
+
+      <main class="workbench">
+        <!-- Area 1: Fault Stack Panel -->
+        <section class="panel fault-panel" aria-labelledby="fault-panel-heading">
+          <div class="panel-head">
+            <span class="area-index">01</span>
+            <div>
+              <h2 id="fault-panel-heading">Fault stack</h2>
+              <p class="panel-hint">Stack failure conditions one by one, or run with zero faults.</p>
+            </div>
+          </div>
+
+          <button type="button" id="demo-btn" class="btn btn-demo">
+            <span class="btn-demo-tag" aria-hidden="true">DEMO</span>
+            <span>Try the demo: power cut + dead rescue battery</span>
+          </button>
+
+          <div id="fault-toggles" class="fault-list" role="group" aria-label="Toggle lift faults"></div>
+
+          <div class="stack-box" aria-live="polite">
+            <div class="stack-box-head">
+              <h3 id="stack-heading">Active stack (<span id="stack-count">0</span>)</h3>
+              <button type="button" id="clear-stack-btn" class="link-btn" hidden>Clear all</button>
+            </div>
+            <ol id="stack-list" class="stack-order"></ol>
+            <p id="stack-empty" class="stack-empty">
+              No faults stacked — running now shows a normal successful journey.
+            </p>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="run-btn" class="btn btn-primary">Run scenario</button>
+          </div>
+        </section>
+
+        <!-- Area 2: Lift Shaft Animation -->
+        <section class="panel shaft-panel" aria-labelledby="shaft-panel-heading">
+          <div class="panel-head">
+            <span class="area-index">02</span>
+            <div>
+              <h2 id="shaft-panel-heading">Lift shaft</h2>
+              <p class="panel-hint">Ground to Floor 3 · animated from timeline data</p>
+            </div>
+          </div>
+
+          <div class="shaft-telemetry" aria-live="polite">
+            <div class="led-display" aria-label="Current floor readout">
+              <span class="led-label">FLOOR</span>
+              <span id="floor-led" class="led-value">G</span>
+            </div>
+            <div id="power-badge" class="power-badge power-mains">Mains OK</div>
+            <div id="mode-badge" class="mode-badge">Original run</div>
+          </div>
+
+          <div class="shaft-frame" id="shaft-frame" role="img" aria-label="Lift shaft at Ground floor with doors open">
+            <div class="shaft-wall" aria-hidden="true">
+              <div class="guide-rail rail-left"></div>
+              <div class="guide-rail rail-right"></div>
+
+              <div class="floor-marker" data-floor="3">
+                <span class="floor-tag">F3</span>
+                <span class="floor-slab"></span>
+              </div>
+              <div class="floor-marker" data-floor="2">
+                <span class="floor-tag">F2</span>
+                <span class="floor-slab"></span>
+              </div>
+              <div class="floor-marker" data-floor="1">
+                <span class="floor-tag">F1</span>
+                <span class="floor-slab"></span>
+              </div>
+              <div class="floor-marker" data-floor="0">
+                <span class="floor-tag">G</span>
+                <span class="floor-slab"></span>
+              </div>
+
+              <div id="hoist-cable" class="hoist-cable"></div>
+
+              <div id="lift-car" class="lift-car" data-doors="open" data-power="mains">
+                <div id="alarm-beacon" class="alarm-beacon" aria-hidden="true">
+                  <span class="beacon-dome"></span>
+                  <span class="beacon-ring"></span>
+                </div>
+                <div id="buzzer-pill" class="buzzer-pill">BUZZ · OVERLOAD</div>
+
+                <div class="car-header">
+                  <span class="car-header-id">LIFT A</span>
+                  <span id="car-status-dot" class="car-status-dot"></span>
+                </div>
+
+                <div class="car-interior">
+                  <div class="dust-haze" aria-hidden="true"></div>
+                  <svg class="passengers-svg" viewBox="0 0 90 54" width="90" height="54" aria-hidden="true">
+                    <!-- Left passenger -->
+                    <g class="pax pax-1">
+                      <circle cx="22" cy="18" r="6" />
+                      <path d="M12 52 v-14 a10 10 0 0 1 20 0 v14 z" />
+                    </g>
+                    <!-- Centre passenger -->
+                    <g class="pax pax-2">
+                      <circle cx="45" cy="14" r="6.5" />
+                      <path d="M34 52 v-16 a11 11 0 0 1 22 0 v16 z" />
+                    </g>
+                    <!-- Right passenger -->
+                    <g class="pax pax-3">
+                      <circle cx="68" cy="20" r="5.5" />
+                      <path d="M58 52 v-12 a10 10 0 0 1 20 0 v12 z" />
+                    </g>
+                  </svg>
+                  <div class="car-door door-left"></div>
+                  <div class="car-door door-right"></div>
+                </div>
+
+                <div id="step-hazard" class="step-hazard">
+                  <span>STEP HAZARD</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="playback-bar">
+            <div class="playback-meta">
+              <span id="playback-status" class="playback-status">Ready to run</span>
+              <span id="playback-time" class="playback-time">T+0s</span>
+            </div>
+            <button type="button" id="skip-btn" class="link-btn" hidden>Skip to end</button>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </section>
+
+        <!-- Area 3: Timeline, Result & One-Fix Replay -->
+        <section class="panel results-panel" aria-labelledby="results-panel-heading">
+          <div class="panel-head">
+            <span class="area-index">03</span>
+            <div>
+              <h2 id="results-panel-heading">Safeguard timeline &amp; result</h2>
+              <p class="panel-hint">Each safeguard runs in fixed order and reports Acted, Failed, or Not needed.</p>
+            </div>
+          </div>
+
+          <ol id="timeline-list" class="timeline-list" aria-live="polite"></ol>
+          <p id="timeline-empty" class="empty-callout">
+            Choose faults (or leave empty for a baseline trip), then press <strong>Run scenario</strong> to watch all 7 safeguards step through in order.
+          </p>
+
+          <article id="result-card" class="result-card" hidden aria-live="polite">
+            <div class="result-badges">
+              <span id="result-outcome-badge" class="outcome-badge">NOT TRAPPED</span>
+              <span id="result-journey-badge" class="journey-badge">Journey succeeded</span>
+              <span id="result-hazard-badge" class="hazard-badge" hidden>Trip hazard</span>
+            </div>
+            <h3 id="result-headline" class="result-headline"></h3>
+            <p class="turning-point">
+              <span class="tp-label">Turning point</span>
+              <span id="result-turning-point"></span>
+            </p>
+            <p id="result-explanation" class="result-explanation"></p>
+          </article>
+
+          <section id="replay-section" class="replay-section" aria-labelledby="replay-heading">
+            <div class="replay-head">
+              <h3 id="replay-heading">Replay with one fix</h3>
+              <p id="replay-lock-note" class="replay-lock-note">
+                Run a scenario first to unlock one-fix replay.
+              </p>
+            </div>
+
+            <fieldset id="replay-fieldset" class="replay-fieldset" disabled>
+              <legend class="sr-only">Pick exactly one fix to apply on replay</legend>
+              <div id="fix-options" class="fix-list"></div>
+              <div class="replay-actions">
+                <button type="button" id="replay-btn" class="btn btn-primary" disabled>
+                  Replay with one fix
+                </button>
+                <button type="button" id="view-original-btn" class="btn btn-secondary" hidden>
+                  Rewatch original
+                </button>
+              </div>
+            </fieldset>
+
+            <div id="comparison-area" class="comparison-area" hidden aria-live="polite">
+              <div class="diff-banner">
+                <span class="diff-tag">1 CHANGE ONLY</span>
+                <p id="diff-summary" class="diff-summary"></p>
+              </div>
+
+              <div class="compare-grid">
+                <article id="compare-original" class="compare-card">
+                  <div class="compare-card-top">
+                    <span class="compare-label">Original run</span>
+                    <span id="orig-fix-pill" class="fix-pill">No fix</span>
+                  </div>
+                  <p id="orig-outcome" class="compare-outcome"></p>
+                  <p id="orig-journey" class="compare-journey"></p>
+                  <p id="orig-tp" class="compare-tp"></p>
+                </article>
+
+                <article id="compare-replay" class="compare-card">
+                  <div class="compare-card-top">
+                    <span class="compare-label">One-fix replay</span>
+                    <span id="rep-fix-pill" class="fix-pill fix-pill-applied"></span>
+                  </div>
+                  <p id="rep-outcome" class="compare-outcome"></p>
+                  <p id="rep-journey" class="compare-journey"></p>
+                  <p id="rep-tp" class="compare-tp"></p>
+                </article>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          Runs 100% offline in your browser · No external APIs, accounts, or tracking · Deterministic simulation engine in <code>sim.js</code>.
+        </p>
+      </footer>
+    </div>
+
+    <script src="sim.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
